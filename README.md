@@ -1,6 +1,6 @@
 # RoomSync
 
-Meeting room booking assistant for a fictional coworking centre. Phase 002 adds database migration and verification files. Authentication, booking RPCs, Gemini integration, the live schedule and deployment are not implemented.
+Meeting room booking assistant for a fictional coworking centre. Phase 003 adds Supabase Auth identity services and demo-account provisioning. Booking RPCs, Gemini integration, the live schedule, final login page and deployment are not implemented.
 
 The company names Spodata Solutions, GoFloaters and IBM are used illustratively for this technical demonstration. They do not imply affiliation, endorsement or customer relationships. Demo users and bookings will be fictional; no employee information, logos or proprietary data are included.
 
@@ -8,11 +8,13 @@ The company names Spodata Solutions, GoFloaters and IBM are used illustratively 
 
 Requirements: Node.js and npm. Run `npm install`, then `npm run dev`. On Windows PowerShell systems where script execution blocks `npm.ps1`, use `npm.cmd` in place of `npm`.
 
-Create `.env.local` from `.env.example` when frontend Supabase configuration is needed in a later phase. Do not put Gemini keys, Supabase secret keys or service role keys in any `VITE_` variable; Vite exposes those to browser code. Keep privileged credentials in server-side secrets only.
+Create `.env.local` from `.env.example` with the approved project URL and publishable key. The browser receives these values. Do not put Gemini keys, Supabase secret keys or service role keys in any `VITE_` variable; Vite exposes those to browser code. Keep privileged credentials in provisioning-only or server-side secrets.
 
 ## Checks
 
 Run `npm run typecheck`, `npm run build`, `npm run lint`, and `npm test`. `npm run test:watch` runs Vitest in watch mode.
+
+`npm run test:integration` runs hosted Auth and RLS tests separately. It requires gitignored `.env.integration.local` containing the publishable key and the two demo password variables; it does not use a privileged key. The default `npm test` runs offline tests only.
 
 See [requirements](docs/requirements.md), [architecture](docs/architecture.md), [implementation plan](docs/implementation-plan.md), and [design note](docs/design-note.md). The final full test output, hosted URL and public repository will be added in later phases.
 
@@ -20,4 +22,8 @@ See [requirements](docs/requirements.md), [architecture](docs/architecture.md), 
 
 The approved hosted Supabase project is `roomsync` (`icyepztydyuoemyyivfh`, Mumbai). The earlier Ireland project is superseded. Never target it. The project-local CLI is installed as a development dependency; use `npx.cmd supabase` in PowerShell. Reproducible configuration is in `supabase/config.jsonc`, versioned migrations are in `supabase/migrations/`, and SQL checks are in `supabase/tests/`.
 
-The two Phase 002 migrations were applied to the approved project after project, schema, migration-history and dry-run checks. On a fresh project, inspect the target and run `npx.cmd supabase db query --remote --read-only --file supabase/tests/00_preflight.sql`, then `npx.cmd supabase db push --dry-run --remote` before applying. Stop on unexpected state. Reusable scripts `01_structure_reference.sql` and `02_privileges_realtime.sql` use transactions, roll back probes and return explicit success rows. `05_initial_deployment_state.sql` checks the one-time empty seed state. `03_booking_constraints_after_phase003.sql` needs a legitimate fictional profile and remains deferred. `04_postdeploy_snapshot.sql` provides read-only evidence. Do not run a database reset. See [database verification](docs/database-verification.md) for the exact procedure and results.
+The two Phase 002 migrations were applied to the approved project after project, schema, migration-history and dry-run checks. On a fresh project, inspect the target and run `npx.cmd supabase db query --remote --read-only --file supabase/tests/00_preflight.sql`, then `npx.cmd supabase db push --dry-run --remote` before applying. Stop on unexpected state. Reusable scripts `01_structure_reference.sql` and `02_privileges_realtime.sql` use transactions, roll back probes and return explicit success rows. `05_initial_deployment_state.sql` checks the one-time empty seed state. `03_booking_constraints_after_phase003.sql` passed after the fictional profiles were created. `04_postdeploy_snapshot.sql` provides read-only evidence. Do not run a database reset. See [database verification](docs/database-verification.md) for the exact procedure and results.
+
+## Demo identity provisioning
+
+The seven fictional accounts and their approved company assignments are documented in [authentication setup](docs/authentication.md). A project-local script, `npm.cmd run provision:demo`, creates confirmed Auth users and their matching profiles through an administrative API. It requires a gitignored `.env.provision.local` with `SUPABASE_SECRET_KEY`, `ROOMSYNC_MEMBER_PASSWORD`, and `ROOMSYNC_ADMIN_PASSWORD`. Passwords must be distinct and at least 16 characters. The script checks for existing users before creation, does not reset passwords, and stops on inconsistent or partial state. After successful provisioning, the local provisioning file can be removed when no longer needed; keep demo passwords available privately for integration testing and the interview. Never commit either local environment file.

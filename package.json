@@ -10,7 +10,9 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "test:integration": "node --env-file=.env.integration.local ./node_modules/vitest/vitest.mjs run --config vitest.integration.config.ts",
+    "provision:demo": "node --env-file=.env.provision.local scripts/provision-demo.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.1",
