@@ -9,7 +9,7 @@
 
 html { min-width: 320px; }
 body { margin: 0; min-width: 320px; }
-button, input { font: inherit; }
+button, input, textarea { font: inherit; }
 button { cursor: pointer; }
 button:disabled { cursor: not-allowed; }
 :focus-visible { outline: 3px solid #6366f1; outline-offset: 3px; }
@@ -22,10 +22,14 @@ button:disabled { cursor: not-allowed; }
 .rs-input[aria-invalid="true"] { border-color: #be123c; }
 .rs-input:disabled { background: #f8fafc; color: #64748b; }
 .rs-password { padding-right: 3rem; }
+.rs-textarea { height: auto; min-height: 8rem; padding-top: 0.8rem; padding-bottom: 0.8rem; resize: vertical; }
 .rs-button-primary { border: 1px solid #4338ca; border-radius: 0.75rem; background: #4338ca; color: white; font-size: 0.9rem; font-weight: 650; box-shadow: 0 4px 10px #312e8133; transition: background 150ms, transform 150ms; }
 .rs-button-primary:hover:not(:disabled) { background: #3730a3; }
 .rs-button-primary:active:not(:disabled) { transform: translateY(1px); }
 .rs-button-primary:disabled { opacity: 0.6; }
+.rs-button-secondary { display: inline-flex; min-height: 2.55rem; align-items: center; justify-content: center; gap: 0.4rem; border: 1px solid #cbd5e1; border-radius: 0.65rem; background: #fff; padding: 0.55rem 0.8rem; color: #334155; font-size: 0.85rem; font-weight: 600; white-space: nowrap; }
+.rs-button-secondary:hover:not(:disabled) { border-color: #a5b4fc; background: #eef2ff; color: #3730a3; }
+.rs-button-secondary:disabled { opacity: 0.6; }
 .rs-card { border: 1px solid #e2e8f0; border-radius: 1rem; background: #fff; box-shadow: 0 2px 10px #0f172a08; }
 .rs-text-action { display: inline-flex; align-items: center; gap: 0.5rem; color: #4338ca; font-size: 0.875rem; font-weight: 650; }
 .rs-text-action:hover { color: #312e81; text-decoration: underline; text-underline-offset: 3px; }

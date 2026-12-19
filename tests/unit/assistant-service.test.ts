@@ -68,6 +68,15 @@ describe('deterministic proposal preparation', () => {
       .toMatchObject({ kind: 'no_room' })
   })
 
+  it('keeps the editable intent when the availability service cannot be reached', async () => {
+    const f = setup()
+    f.availableRooms.mockRejectedValueOnce(new Error('internal detail'))
+    expect(await f.assistant.revalidate(ready, now)).toMatchObject({
+      kind: 'availability_failure', intent: ready,
+      message: 'Could not reach the availability service.',
+    })
+  })
+
   it('rejects invalid dates, midnight crossings, headcount, duration and alignment', () => {
     const cases: BookingIntent[] = [
       { ...ready, date: '2026-02-30' },

@@ -1,7 +1,9 @@
 import { renderToStaticMarkup } from 'react-dom/server'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { AppView } from '../../src/App'
 import type { AuthenticatedApplicationUser, AuthErrorKind } from '../../src/auth/types'
+
+vi.mock('../../src/lib/supabase', () => ({ getSupabaseClient: () => ({ ok: true, client: {} }) }))
 
 const idle = async () => undefined
 const member: AuthenticatedApplicationUser = {

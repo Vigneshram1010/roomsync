@@ -73,9 +73,17 @@ export class AssistantService {
     const details = validateDetails(intent, now)
     if (!details.ok) return { kind: details.kind, intent, message: details.message }
 
-    const { data: rooms, error: roomError } = await this.client.from('rooms')
-      .select('id,name,capacity,opening_time,closing_time')
-      .eq('is_active', true)
+    let rooms: Array<{ id: string; name: string; capacity: number; opening_time: string; closing_time: string }> | null
+    let roomError: unknown
+    try {
+      const result = await this.client.from('rooms')
+        .select('id,name,capacity,opening_time,closing_time')
+        .eq('is_active', true)
+      rooms = result.data
+      roomError = result.error
+    } catch {
+      return { kind: 'availability_failure', intent, message: 'Could not check the active rooms.' }
+    }
     if (roomError || !rooms) {
       return { kind: 'availability_failure', intent, message: 'Could not check the active rooms.' }
     }
@@ -87,9 +95,14 @@ export class AssistantService {
       return { kind: 'invalid_details', intent,
         message: 'That room name is not in the active room catalogue.' }
     }
-    const available = await this.bookings.availableRooms(
-      details.value.startsAt, details.value.endsAt, details.value.attendeeCount, preferred?.id,
-    )
+    let available
+    try {
+      available = await this.bookings.availableRooms(
+        details.value.startsAt, details.value.endsAt, details.value.attendeeCount, preferred?.id,
+      )
+    } catch {
+      return { kind: 'availability_failure', intent, message: 'Could not reach the availability service.' }
+    }
     if (!available.ok) {
       return { kind: 'availability_failure', intent, message: available.message }
     }

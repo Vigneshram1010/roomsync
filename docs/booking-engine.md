@@ -35,6 +35,8 @@ Members cancel only their own bookings. Admins may cancel any active or future b
 
 The day schedule exposes full details to admins, the booking owner and members of the booking's non-null company. Other bookings show title `Booked`, room and times only; owner, company, headcount and actionable booking ID are null. An admin booking with null company is masked to all ordinary members. `is_mine`, `can_cancel` and `is_private` support rendering without granting authority. Personal bookings return only the caller's own records.
 
+The Phase 007 UI reads this schedule RPC and the authenticated active-room catalogue. It sorts bookings chronologically per room, shows open periods between confirmed bookings and applies a second presentation mask whenever `is_private` is true. Members never see hidden title, headcount, booker or company details through this view. Date controls use the centre-local date. Realtime refresh and cancellation controls remain Phase 008 work.
+
 Each successful create or cancel performs booking mutation, one audit insert and a single `revision = revision + 1` update within the RPC transaction. The exclusion constraint prevents simultaneous overlapping confirmed bookings; row locking serializes cancellation. A failed statement rolls back the entire RPC. The revision remains monotonic after test cleanup.
 
 ## Verification and fixture cleanup
