@@ -1,6 +1,6 @@
 # RoomSync
 
-Meeting room booking assistant for a fictional coworking centre. Phases 003–007 add Supabase Auth, demo accounts, a deterministic booking backend, Gemini interpretation, authenticated UI, an editable booking flow and a daily room schedule. Realtime refresh, booking cancellation and personal booking management remain for Phase 008.
+Meeting room booking assistant for a fictional coworking centre. Phases 003–008 add Supabase Auth, demo accounts, a deterministic booking backend, Gemini interpretation, editable booking confirmation, a daily room schedule, personal bookings, cancellation and Realtime schedule refresh.
 
 The company names Spodata Solutions, GoFloaters and IBM are used illustratively for this technical demonstration. They do not imply affiliation, endorsement or customer relationships. Demo users and bookings will be fictional; no employee information, logos or proprietary data are included.
 
@@ -20,7 +20,7 @@ Run `npm run typecheck`, `npm run build`, `npm run lint`, and `npm test`. `npm r
 
 See [requirements](docs/requirements.md), [architecture](docs/architecture.md), [implementation plan](docs/implementation-plan.md), and [design note](docs/design-note.md). The final full test output, hosted URL and public repository will be added in later phases.
 
-The frontend provides email/password sign-in, an explicit review-and-confirm booking assistant and a room-by-room daily schedule. The assistant supports manual entry when AI is unavailable. Personal booking management is marked as upcoming. See [authentication](docs/authentication.md), [assistant](docs/assistant.md) and [implementation plan](docs/implementation-plan.md).
+The frontend provides email/password sign-in, an explicit review-and-confirm booking assistant, a room-by-room daily schedule and a personal bookings page with confirmed cancellation. The assistant supports manual entry when AI is unavailable. Schedule changes refresh through the published revision signal and authorized RPC; manual refresh remains available. See [authentication](docs/authentication.md), [assistant](docs/assistant.md) and [implementation plan](docs/implementation-plan.md).
 
 ## Database foundation
 

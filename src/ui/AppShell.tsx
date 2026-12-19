@@ -1,12 +1,14 @@
-import { useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { ArrowRight, CalendarDays, ChevronRight, LayoutDashboard, LogOut, MessageSquareText, NotebookTabs, ShieldCheck, UserRound } from 'lucide-react'
 import type { AuthenticatedApplicationUser } from '../auth/types'
 import { AssistantService } from '../assistant/service'
 import { BookingAssistantPage } from '../assistant/BookingAssistantPage'
 import { BookingService } from '../booking/service'
+import { PersonalBookingsPage } from '../booking/PersonalBookingsPage'
 import { getSupabaseClient } from '../lib/supabase'
 import { DailySchedulePage } from '../schedule/DailySchedulePage'
 import { todayIst } from '../schedule/model'
+import { subscribeScheduleRevision, type ScheduleConnection } from '../schedule/realtime'
 import { Brand } from './Brand'
 
 type Page = 'workspace' | 'assistant' | 'schedule' | 'bookings'
@@ -93,8 +95,8 @@ function Workspace({ user, setPage }: { user: AuthenticatedApplicationUser; setP
         <button type="button" className="rs-text-action mt-6" onClick={() => setPage('schedule')}>View room schedule <ArrowRight size={16} aria-hidden="true" /></button>
       </Panel>
       <Panel icon={<NotebookTabs size={21} />} title="My bookings"
-        description="Your personal reservations and booking controls will appear here when the bookings UI is ready.">
-        <button type="button" className="rs-text-action mt-6" onClick={() => setPage('bookings')}>View bookings workspace <ArrowRight size={16} aria-hidden="true" /></button>
+        description="Review your upcoming and past reservations, and cancel an eligible booking.">
+        <button type="button" className="rs-text-action mt-6" onClick={() => setPage('bookings')}>View my bookings <ArrowRight size={16} aria-hidden="true" /></button>
       </Panel>
       <Panel icon={<ShieldCheck size={21} />} title="Private by design"
         description="Your account is linked to a verified application profile. Booking permissions and room rules are enforced by the server.">
@@ -104,29 +106,42 @@ function Workspace({ user, setPage }: { user: AuthenticatedApplicationUser; setP
   </>
 }
 
-function ComingPage() {
-  const Icon = NotebookTabs
-  return <div className="mx-auto max-w-3xl">
-    <p className="mb-2 text-xs font-semibold uppercase tracking-[0.16em] text-indigo-700">RoomSync workspace</p>
-    <h1 className="text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl">My bookings</h1>
-    <p className="mt-3 text-sm text-slate-600 sm:text-base">A home for your personal meeting reservations.</p>
-    <section className="rs-card mt-8 flex min-h-72 flex-col items-center justify-center px-6 py-10 text-center" aria-label="Bookings preview">
-      <span className="mb-5 flex size-14 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-700"><Icon size={27} aria-hidden="true" /></span>
-      <h2 className="text-xl font-semibold text-slate-900">Booking management is on its way</h2>
-      <p className="mt-3 max-w-md text-sm leading-6 text-slate-600">This screen will show your real bookings and management actions in a later phase. No reservations are shown until that view is built.</p>
-    </section>
-  </div>
-}
-
 export function AppShell({ user, onSignOut }: { user: AuthenticatedApplicationUser; onSignOut: () => Promise<void> }) {
   const [page, setPage] = useState<Page>('workspace')
   const [scheduleRefresh, setScheduleRefresh] = useState(0)
+  const [liveRefresh, setLiveRefresh] = useState(0)
+  const [bookingsRefresh, setBookingsRefresh] = useState(0)
+  const [realtimeAttempt, setRealtimeAttempt] = useState(0)
+  const [realtimeConnection, setRealtimeConnection] = useState<ScheduleConnection>('connecting')
   const [scheduleDay, setScheduleDay] = useState(todayIst)
   const clientResult = getSupabaseClient()
   const client = clientResult.ok ? clientResult.client : null
   const services = useMemo(() => client ? {
     booking: new BookingService(client), assistant: new AssistantService(client),
   } : null, [client])
+  const onScheduleRevision = useCallback(() => {
+    setLiveRefresh((value) => value + 1)
+    setBookingsRefresh((value) => value + 1)
+  }, [])
+  useEffect(() => {
+    if (!client) return
+    return subscribeScheduleRevision(client, onScheduleRevision, setRealtimeConnection)
+  }, [client, onScheduleRevision, realtimeAttempt])
+  useEffect(() => {
+    if (!client) return
+    const refreshOnReturn = () => { if (document.visibilityState === 'visible') onScheduleRevision() }
+    window.addEventListener('focus', refreshOnReturn)
+    document.addEventListener('visibilitychange', refreshOnReturn)
+    return () => {
+      window.removeEventListener('focus', refreshOnReturn)
+      document.removeEventListener('visibilitychange', refreshOnReturn)
+    }
+  }, [client, onScheduleRevision])
+  const onLocalMutation = (day: string) => {
+    setScheduleDay(day)
+    setScheduleRefresh((value) => value + 1)
+    setBookingsRefresh((value) => value + 1)
+  }
   if (!client || !services) return <main role="alert" className="p-8 text-slate-800">RoomSync could not connect to the booking service. Check the application configuration and reload.</main>
   return <div className="min-h-screen bg-[#f5f7fb] text-slate-900 lg:flex">
     <a href="#main-content" className="rs-skip-link">Skip to main content</a>
@@ -157,11 +172,16 @@ export function AppShell({ user, onSignOut }: { user: AuthenticatedApplicationUs
       <nav aria-label="Mobile navigation" className="grid grid-cols-4 gap-1 border-b border-slate-200 bg-white px-2 py-2 lg:hidden"><NavItems current={page} setPage={setPage} mobile /></nav>
       <div className="border-b border-slate-200 bg-white px-4 py-3 sm:px-6 lg:hidden" aria-label="Signed-in account"><UserIdentity user={user} /></div>
       <main id="main-content" className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10 lg:px-9 lg:py-12">
+        {realtimeConnection === 'disconnected' && <p role="status" className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
+          Live updates are paused. Refresh the schedule or <button type="button" className="font-semibold underline" onClick={() => setRealtimeAttempt((value) => value + 1)}>retry connection</button>.
+        </p>}
         {page === 'workspace' && <Workspace user={user} setPage={setPage} />}
         <div hidden={page !== 'assistant'}><BookingAssistantPage assistant={services.assistant} booking={services.booking}
-          onCreated={(day) => { setScheduleDay(day); setScheduleRefresh((value) => value + 1) }} /></div>
-        <div hidden={page !== 'schedule'}><DailySchedulePage key={scheduleRefresh} client={client} booking={services.booking} initialDay={scheduleDay} /></div>
-        {page === 'bookings' && <ComingPage />}
+          onCreated={onLocalMutation} /></div>
+        <div hidden={page !== 'schedule'}><DailySchedulePage key={scheduleRefresh} client={client} booking={services.booking}
+          initialDay={scheduleDay} refreshVersion={liveRefresh} /></div>
+        <div hidden={page !== 'bookings'}><PersonalBookingsPage booking={services.booking} active={page === 'bookings'}
+          refreshVersion={bookingsRefresh} onCancelled={onLocalMutation} /></div>
       </main>
     </div>
   </div>

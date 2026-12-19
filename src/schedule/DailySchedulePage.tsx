@@ -100,10 +100,11 @@ export function DailyScheduleView({ day, state, onDayChange, onRefresh }: {
   </div>
 }
 
-export function DailySchedulePage({ client, booking, initialDay = todayIst() }: {
+export function DailySchedulePage({ client, booking, initialDay = todayIst(), refreshVersion = 0 }: {
   client: SupabaseClient<Database>
   booking: BookingService
   initialDay?: string
+  refreshVersion?: number
 }) {
   const [day, setDay] = useState(initialDay)
   const [requestVersion, setRequestVersion] = useState(0)
@@ -115,7 +116,7 @@ export function DailySchedulePage({ client, booking, initialDay = todayIst() }: 
       setState(result.ok ? { status: 'ready', view: result.value } : { status: 'error', message: result.message })
     })
     return () => { current = false }
-  }, [client, booking, day, requestVersion])
+  }, [client, booking, day, requestVersion, refreshVersion])
   const changeDay = (value: string) => { setState({ status: 'loading' }); setDay(value) }
   const refresh = () => { setState({ status: 'loading' }); setRequestVersion((value) => value + 1) }
   return <DailyScheduleView day={day} state={state} onDayChange={changeDay} onRefresh={refresh} />

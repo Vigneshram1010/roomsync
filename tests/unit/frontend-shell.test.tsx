@@ -41,6 +41,7 @@ describe('protected shell and error states', () => {
       const html = renderToStaticMarkup(<AppView auth={{ status: 'unauthenticated', error }} loginAttempted={false} onSignIn={idle} onSignOut={idle} />)
       expect(html).toContain('role="alert"')
       expect(html).not.toContain('Your workspace')
+      expect(html).not.toContain('My bookings')
     },
   )
 })
