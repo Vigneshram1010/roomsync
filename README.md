@@ -1,6 +1,6 @@
 # RoomSync
 
-Meeting room booking assistant for a fictional coworking centre. Phases 003–005 add Supabase Auth, demo accounts, a deterministic booking backend and a Gemini intent service. The live schedule and final login page remain for later phases.
+Meeting room booking assistant for a fictional coworking centre. Phases 003–006 add Supabase Auth, demo accounts, a deterministic booking backend, a Gemini intent service and the authenticated frontend foundation. The live schedule and booking confirmation remain for later phases.
 
 The company names Spodata Solutions, GoFloaters and IBM are used illustratively for this technical demonstration. They do not imply affiliation, endorsement or customer relationships. Demo users and bookings will be fictional; no employee information, logos or proprietary data are included.
 
@@ -19,6 +19,8 @@ Run `npm run typecheck`, `npm run build`, `npm run lint`, and `npm test`. `npm r
 `npm run test:assistant:integration` runs four hosted assistant smoke checks, including three real Gemini prompts; see [assistant](docs/assistant.md). This test does not create bookings.
 
 See [requirements](docs/requirements.md), [architecture](docs/architecture.md), [implementation plan](docs/implementation-plan.md), and [design note](docs/design-note.md). The final full test output, hosted URL and public repository will be added in later phases.
+
+The frontend now provides email/password sign-in and a protected workspace shell. The assistant, schedule and personal bookings screens are clearly marked as upcoming UI workflows; the existing authenticated backend services remain separate. See [authentication](docs/authentication.md) for account setup and [implementation plan](docs/implementation-plan.md) for the remaining frontend obligations.
 
 ## Database foundation
 

@@ -1,19 +1,42 @@
-import { getPublicConfig } from './lib/config'
+import { useState } from 'react'
+import { getAuthService, useAuth } from './auth/useAuth'
+import type { AuthenticationState } from './auth/types'
+import { AppShell } from './ui/AppShell'
+import { LoginScreen } from './ui/LoginScreen'
+
+type AppViewProps = {
+  auth: AuthenticationState
+  loginAttempted: boolean
+  onSignIn: (email: string, password: string) => Promise<void>
+  onSignOut: () => Promise<void>
+}
+
+export function AppView({ auth, loginAttempted, onSignIn, onSignOut }: AppViewProps) {
+  if (auth.status === 'authenticated') {
+    return <AppShell user={auth.user} onSignOut={onSignOut} />
+  }
+  return <LoginScreen
+    initializing={auth.status === 'loading' && !loginAttempted}
+    busy={auth.status === 'loading' && loginAttempted}
+    error={auth.status === 'unauthenticated' ? auth.error : undefined}
+    onSignIn={onSignIn}
+  />
+}
 
 function App() {
-  const config = getPublicConfig()
-  return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-950 px-6 text-slate-100">
-      <div className="w-full max-w-xl space-y-5">
-        <p className="text-sm font-semibold uppercase tracking-[0.2em] text-cyan-300">RoomSync</p>
-        <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">Meeting rooms, made simple.</h1>
-        <p className="text-lg leading-relaxed text-slate-300">
-          Project foundation is ready. Booking, sign-in, and the live schedule will arrive in later phases.
-        </p>
-        {!config.ok && <p role="alert" className="text-sm text-amber-300">{config.message}</p>}
-      </div>
-    </main>
-  )
+  const auth = useAuth()
+  const [loginAttempted, setLoginAttempted] = useState(false)
+
+  const signIn = async (email: string, password: string) => {
+    setLoginAttempted(true)
+    await getAuthService()?.signIn(email, password)
+  }
+  const signOut = async () => {
+    await getAuthService()?.signOut()
+    setLoginAttempted(false)
+  }
+
+  return <AppView auth={auth} loginAttempted={loginAttempted} onSignIn={signIn} onSignOut={signOut} />
 }
 
 export default App
