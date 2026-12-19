@@ -449,6 +449,14 @@
     }
   },
 
+  // OPTIONS preflight is public; the function verifies each POST JWT against Auth
+  // and checks the caller-scoped get_my_profile RPC before any provider call.
+  "functions": {
+    "parse-booking": {
+      "verify_jwt": false
+    }
+  },
+
   "edge_runtime": {
     "enabled": true,
     // Supported request policies: `oneshot`, `per_worker`.

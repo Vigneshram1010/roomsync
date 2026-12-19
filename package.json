@@ -13,6 +13,7 @@
     "test:watch": "vitest",
     "test:integration": "node --env-file=.env.integration.local ./node_modules/vitest/vitest.mjs run tests/integration/auth-security.test.ts tests/integration/auth-service-hosted.test.ts --config vitest.integration.config.ts",
     "test:booking:integration": "node --env-file=.env.integration.local ./node_modules/vitest/vitest.mjs run tests/integration/booking-engine.test.ts --config vitest.integration.config.ts",
+    "test:assistant:integration": "node --env-file=.env.integration.local ./node_modules/vitest/vitest.mjs run tests/integration/assistant-hosted.test.ts --config vitest.integration.config.ts",
     "provision:demo": "node --env-file=.env.provision.local scripts/provision-demo.mjs"
   },
   "dependencies": {

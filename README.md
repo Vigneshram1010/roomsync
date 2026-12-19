@@ -1,6 +1,6 @@
 # RoomSync
 
-Meeting room booking assistant for a fictional coworking centre. Phases 003–004 add Supabase Auth identity services, demo-account provisioning and a deterministic booking backend. Gemini integration, the live schedule, final login page and deployment are not implemented.
+Meeting room booking assistant for a fictional coworking centre. Phases 003–005 add Supabase Auth, demo accounts, a deterministic booking backend and a Gemini intent service. The live schedule and final login page remain for later phases.
 
 The company names Spodata Solutions, GoFloaters and IBM are used illustratively for this technical demonstration. They do not imply affiliation, endorsement or customer relationships. Demo users and bookings will be fictional; no employee information, logos or proprietary data are included.
 
@@ -15,6 +15,8 @@ Create `.env.local` from `.env.example` with the approved project URL and publis
 Run `npm run typecheck`, `npm run build`, `npm run lint`, and `npm test`. `npm run test:watch` runs Vitest in watch mode.
 
 `npm run test:integration` runs hosted Auth and RLS tests separately. `npm run test:booking:integration` deliberately creates hosted booking fixtures and requires inspected cleanup afterward; see [booking engine](docs/booking-engine.md). Both use gitignored `.env.integration.local` containing the publishable key and two demo password variables; neither uses a privileged key. The default `npm test` runs offline tests only.
+
+`npm run test:assistant:integration` runs four hosted assistant smoke checks, including three real Gemini prompts; see [assistant](docs/assistant.md). This test does not create bookings.
 
 See [requirements](docs/requirements.md), [architecture](docs/architecture.md), [implementation plan](docs/implementation-plan.md), and [design note](docs/design-note.md). The final full test output, hosted URL and public repository will be added in later phases.
 
