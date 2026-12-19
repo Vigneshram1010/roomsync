@@ -17,3 +17,9 @@ context/
 supabase/.branches/
 supabase/.temp/
 supabase/.profiles/
+supabase/.env
+supabase/.env.*
+supabase/.env.keys
+supabase/functions/**/.env
+supabase/functions/**/.env.*
+supabase/**/config.local.*

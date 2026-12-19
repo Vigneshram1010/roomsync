@@ -23,8 +23,8 @@ RoomSync is a meeting room booking assistant for one fictional coworking centre.
 ## Business assumptions
 
 - Centre timezone: Asia/Kolkata; open 08:00–20:00 every day.
-- Five rooms: Oak (4), Maple (6), Cedar (8), Birch (10), Sequoia (12).
-- Three sample companies and seven sample users: two members per company, one Centre Admin.
+- Five rooms: Kaveri (4), Narmada (6), Godavari (8), Yamuna (10), Ganga (12).
+- Three illustrative companies (Spodata Solutions, GoFloaters, IBM) and seven fictional sample users: two members per company, one Centre Admin.
 - Email/password sign-in with preconfigured demo accounts; no public self-registration.
 - Bookings use 15-minute increments, last at least 15 minutes, and cannot be overnight or recurring.
 - Modifying a confirmed booking means cancelling and rebooking. Cancelled records are retained.
