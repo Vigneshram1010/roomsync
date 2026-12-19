@@ -233,6 +233,89 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      _check_booking_window: {
+        Args: { p_ends_at: string; p_starts_at: string }
+        Returns: undefined
+      }
+      cancel_booking: {
+        Args: { p_booking_id: string }
+        Returns: {
+          booking_id: string
+          cancelled_at: string
+          revision: number
+        }[]
+      }
+      create_booking: {
+        Args: {
+          p_attendee_count: number
+          p_ends_at: string
+          p_room_id: string
+          p_starts_at: string
+          p_title: string
+        }
+        Returns: {
+          attendee_count: number
+          booked_by: string
+          booking_id: string
+          company_id: string
+          created_at: string
+          ends_at: string
+          revision: number
+          room_id: string
+          starts_at: string
+          title: string
+        }[]
+      }
+      find_available_rooms: {
+        Args: {
+          p_attendee_count: number
+          p_ends_at: string
+          p_preferred_room_id?: string
+          p_starts_at: string
+        }
+        Returns: {
+          capacity: number
+          closing_time: string
+          opening_time: string
+          room_id: string
+          room_name: string
+        }[]
+      }
+      get_day_schedule: {
+        Args: { p_day: string }
+        Returns: {
+          attendee_count: number
+          booked_by: string
+          booker_name: string
+          booking_id: string
+          can_cancel: boolean
+          company_id: string
+          company_name: string
+          ends_at: string
+          is_mine: boolean
+          is_private: boolean
+          room_id: string
+          room_name: string
+          starts_at: string
+          title: string
+        }[]
+      }
+      get_my_bookings: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          attendee_count: number
+          booking_id: string
+          cancelled_at: string
+          cancelled_by: string
+          created_at: string
+          ends_at: string
+          room_id: string
+          room_name: string
+          starts_at: string
+          status: Database["public"]["Enums"]["booking_status"]
+          title: string
+        }[]
+      }
       get_my_profile: {
         Args: Record<PropertyKey, never>
         Returns: {
