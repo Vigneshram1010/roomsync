@@ -5,6 +5,8 @@ import { istTime } from '../schedule/model'
 import { editIntent, confirmProposal, type EditableField } from './flow'
 import { emptyIntent, type BookingIntent } from './intent'
 import { AssistantService, type AssistantOutcome } from './service'
+import { findAlternatives, type Alternative } from './alternatives'
+import { getSupabaseClient } from '../lib/supabase'
 
 function displayDate(day: string) {
   return new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
@@ -33,6 +35,7 @@ export function BookingAssistantPage({ assistant, booking, onCreated }: {
   const [busy, setBusy] = useState<'interpret' | 'check' | 'confirm' | null>(null)
   const [notice, setNotice] = useState('')
   const [saved, setSaved] = useState<SavedBooking | null>(null)
+  const [alternatives, setAlternatives] = useState<Alternative[]>([])
   const version = useRef(0)
   const confirmationGate = useRef(false)
   useEffect(() => () => { version.current++ }, [])
@@ -44,6 +47,7 @@ export function BookingAssistantPage({ assistant, booking, onCreated }: {
     setNeedsCheck(intent !== null)
     setNotice(intent ? 'Request changed. Interpret it again, or review the existing details manually.' : '')
     setSaved(null)
+    setAlternatives([])
     if (busy !== 'confirm') setBusy(null)
   }
 
@@ -55,12 +59,22 @@ export function BookingAssistantPage({ assistant, booking, onCreated }: {
     setBusy('interpret')
     setNotice('')
     setSaved(null)
+    setAlternatives([])
     const result = await assistant.analyze(request)
     if (current !== version.current) return
     setOutcome(result)
     setIntent(editableFrom(result))
     setNeedsCheck(false)
     setBusy(null)
+    if (result.kind === 'no_room') {
+      const client = getSupabaseClient()
+      if (client.ok) {
+        try {
+          const options = await findAlternatives(client.client, booking, result.intent)
+          if (current === version.current) setAlternatives(options)
+        } catch { /* Manual editing remains available. */ }
+      }
+    }
   }
 
   const startManual = () => {
@@ -71,6 +85,7 @@ export function BookingAssistantPage({ assistant, booking, onCreated }: {
     setBusy(null)
     setNotice('')
     setSaved(null)
+    setAlternatives([])
   }
 
   const changeField = (field: EditableField, value: string) => {
@@ -81,6 +96,7 @@ export function BookingAssistantPage({ assistant, booking, onCreated }: {
     setNeedsCheck(true)
     setNotice('')
     setSaved(null)
+    setAlternatives([])
     setBusy(null)
   }
 
@@ -90,6 +106,32 @@ export function BookingAssistantPage({ assistant, booking, onCreated }: {
     setBusy('check')
     setNotice('')
     const result = await assistant.revalidate(intent)
+    if (current !== version.current) return
+    setOutcome(result)
+    setIntent(editableFrom(result))
+    setNeedsCheck(false)
+    setBusy(null)
+    if (result.kind === 'no_room') {
+      const client = getSupabaseClient()
+      if (client.ok) {
+        try {
+          const options = await findAlternatives(client.client, booking, intent)
+          if (current === version.current) setAlternatives(options)
+        } catch { /* The editable form remains available when suggestions fail. */ }
+      }
+    }
+  }
+
+  const selectAlternative = async (option: Alternative) => {
+    if (!intent || busy) return
+    const updated = editIntent(editIntent(intent, 'preferred_room_name', option.roomName), 'start_time', option.startTime)
+    const current = ++version.current
+    setIntent(updated)
+    setAlternatives([])
+    setOutcome(null)
+    setNeedsCheck(true)
+    setBusy('check')
+    const result = await assistant.revalidate(updated)
     if (current !== version.current) return
     setOutcome(result)
     setIntent(editableFrom(result))
@@ -112,6 +154,12 @@ export function BookingAssistantPage({ assistant, booking, onCreated }: {
       setNotice(result.message)
       setNeedsCheck(true)
       setOutcome(null)
+      if (result.code === 'conflict' && intent) {
+        const client = getSupabaseClient()
+        if (client.ok) {
+          try { setAlternatives(await findAlternatives(client.client, booking, intent)) } catch { setAlternatives([]) }
+        }
+      }
     }
     setBusy(null)
   }
@@ -152,6 +200,15 @@ export function BookingAssistantPage({ assistant, booking, onCreated }: {
         {outcome && outcome.kind !== 'proposal' && <div role={outcome.kind === 'needs_clarification' ? 'status' : 'alert'} className="mt-5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-950">
           {outcome.message}
         </div>}
+        {alternatives.length > 0 && <section aria-label="Available alternatives" className="mt-5">
+          <h3 className="text-sm font-semibold">Available alternatives</h3>
+          <p className="mt-1 text-xs text-slate-600">Select one to recheck availability, then review it before confirming.</p>
+          <div className="mt-3 grid gap-2">{alternatives.map((option) =>
+            <button key={`${option.roomId}-${option.startTime}`} type="button" disabled={busy !== null}
+              onClick={() => void selectAlternative(option)} className="rs-button-secondary text-left">
+              {option.roomName} · {option.startTime} IST · {option.capacity} seats
+            </button>)}</div>
+        </section>}
         {notice && <p role="alert" className="mt-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm leading-6 text-rose-900">{notice}</p>}
         {outcome?.kind === 'ai_failure' && <button type="button" className="rs-button-secondary mt-4" onClick={startManual}>Continue with manual entry</button>}
         {outcome?.kind === 'unsupported' && <button type="button" className="rs-button-secondary mt-4" onClick={startManual}>Prepare one booking manually</button>}

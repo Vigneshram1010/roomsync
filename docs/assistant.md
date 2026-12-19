@@ -1,5 +1,9 @@
 # Natural-language booking assistant
 
+## Phase 009 alternatives
+
+When a valid request has no available preferred room or slot, the client asks `find_available_rooms` for other rooms at the original time, then aligned nearby times in closest-first order (up to three hours). Suggestions obey existing future, opening-hour, duration and capacity checks. Selection updates the editable form and calls `revalidate()` before **Confirm Booking** becomes available. Suggestions never create a booking; the backend remains authoritative if availability changes again.
+
 Phase 005 adds an authenticated `parse-booking` Supabase Edge Function and a typed `AssistantService`. The function sends one short booking request and trusted current Asia/Kolkata time to Gemini. It returns an intent; it has no database mutation tool. The frontend service validates the intent, reads the active room catalogue and calls the existing `find_available_rooms` RPC. A proposal is editable and must be revalidated before the later confirmation flow invokes `create_booking`.
 
 ## Deployment and configuration

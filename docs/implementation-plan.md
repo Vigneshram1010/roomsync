@@ -1,5 +1,7 @@
 # Numbered implementation roadmap
 
+Phase 009 implementation is ready for architect review: alternative room/time suggestions, authenticated room-door display and Centre Admin event history. Migration `20261220000900_admin_history.sql` adds only the role-gated read-only RPC. No dependency or existing policy changed.
+
 Phases 001, 002, 002A, 003, 003A, 004, 005, 006, 007 and 008 are architect-approved. Later numbers are planning labels, not implementation approval.
 
 1. **001 — Foundation:** Git, Vite/React/TypeScript, Tailwind, approved dependencies, ESLint, Vitest, smoke test, documentation and placeholders.

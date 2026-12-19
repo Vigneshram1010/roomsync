@@ -28,12 +28,12 @@ describe('protected shell and error states', () => {
     expect(html).not.toContain('Admin history')
   })
 
-  it('renders admin identity without inventing a company or exposing an unfinished admin feature', () => {
+  it('renders admin identity and role-only history navigation', () => {
     const html = view({ ...member, profile: { ...member.profile, fullName: 'Vikram Narayanan', role: 'admin', company: null } })
     expect(html).toContain('Vikram Narayanan')
     expect(html).toContain('Centre admin')
     expect(html).toContain('RoomSync centre')
-    expect(html).not.toContain('Admin history')
+    expect(html).toContain('Admin history')
   })
 
   it.each(['configuration', 'network', 'missing_profile'] as AuthErrorKind[])(

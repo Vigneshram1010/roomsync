@@ -1,5 +1,9 @@
 # Approved architecture
 
+## Phase 009 additions
+
+The room-door display is authenticated and read-only. It uses `get_day_schedule`, revision-only Realtime and a periodic fallback refresh, and renders only room, occupancy and time. Centre Admin history uses `get_admin_booking_history`, a security-definer RPC that checks the caller's admin profile before joining existing audit events to booking, room and actor names. The audit table retains no direct browser grant. The RPC returns the newest 200 events in chronological order, optionally filtered by event date in IST.
+
 The React/TypeScript/Vite frontend communicates with Supabase Auth, authorized data interfaces, PostgreSQL RPCs, Supabase Realtime and an authenticated Supabase Edge Function. Tailwind CSS and Lucide React support the UI; Zod validates client and integration inputs; date-fns handles date calculations. Vitest covers logic and Playwright will cover browser flows.
 
 Phase 002 migrations define `companies`, `profiles`, `rooms`, `bookings`, `booking_events` and `schedule_updates`. All application IDs are UUIDs except the singleton schedule row (`id = 1`); profile IDs reference `auth.users`. Booking timestamps and audit events use `timestamptz`. The approved hosted target is **roomsync**, reference `icyepztydyuoemyyivfh`, in Mumbai (`ap-south-1`). The earlier Ireland project is superseded and must not be used. Migration application and remote verification status are recorded in [database verification](database-verification.md).

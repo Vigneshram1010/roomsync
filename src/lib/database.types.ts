@@ -300,6 +300,18 @@ export type Database = {
           title: string
         }[]
       }
+      get_admin_booking_history: {
+        Args: { p_from?: string | null; p_to?: string | null }
+        Returns: {
+          event_id: string
+          booking_id: string
+          action: Database["public"]["Enums"]["booking_event_action"]
+          occurred_at: string
+          title: string
+          room_name: string
+          actor_name: string
+        }[]
+      }
       get_my_bookings: {
         Args: Record<PropertyKey, never>
         Returns: {

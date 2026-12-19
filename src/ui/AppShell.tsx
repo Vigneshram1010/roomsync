@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { ArrowRight, CalendarDays, ChevronRight, LayoutDashboard, LogOut, MessageSquareText, NotebookTabs, ShieldCheck, UserRound } from 'lucide-react'
+import { ArrowRight, CalendarDays, ChevronRight, History, LayoutDashboard, LogOut, MessageSquareText, Monitor, NotebookTabs, ShieldCheck, UserRound } from 'lucide-react'
+import { AdminHistoryPage } from '../admin/AdminHistoryPage'
 import type { AuthenticatedApplicationUser } from '../auth/types'
 import { AssistantService } from '../assistant/service'
 import { BookingAssistantPage } from '../assistant/BookingAssistantPage'
@@ -7,17 +8,20 @@ import { BookingService } from '../booking/service'
 import { PersonalBookingsPage } from '../booking/PersonalBookingsPage'
 import { getSupabaseClient } from '../lib/supabase'
 import { DailySchedulePage } from '../schedule/DailySchedulePage'
+import { TabletDisplay } from '../schedule/TabletDisplay'
 import { todayIst } from '../schedule/model'
 import { subscribeScheduleRevision, type ScheduleConnection } from '../schedule/realtime'
 import { Brand } from './Brand'
 
-type Page = 'workspace' | 'assistant' | 'schedule' | 'bookings'
+type Page = 'workspace' | 'assistant' | 'schedule' | 'bookings' | 'tablet' | 'history'
 
 const navigation = [
   { id: 'workspace', label: 'Workspace', icon: LayoutDashboard },
   { id: 'assistant', label: 'Booking assistant', icon: MessageSquareText },
   { id: 'schedule', label: 'Room schedule', icon: CalendarDays },
   { id: 'bookings', label: 'My bookings', icon: NotebookTabs },
+  { id: 'tablet', label: 'Room display', icon: Monitor },
+  { id: 'history', label: 'Admin history', icon: History },
 ] as const
 
 function centreDate() {
@@ -30,8 +34,8 @@ function initials(name: string) {
   return name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]?.toUpperCase() ?? '').join('')
 }
 
-function NavItems({ current, setPage, mobile = false }: { current: Page; setPage: (page: Page) => void; mobile?: boolean }) {
-  return navigation.map(({ id, label, icon: Icon }) => <button key={id} type="button" onClick={() => setPage(id)}
+function NavItems({ current, setPage, admin, mobile = false }: { current: Page; setPage: (page: Page) => void; admin: boolean; mobile?: boolean }) {
+  return navigation.filter((item) => admin || item.id !== 'history').map(({ id, label, icon: Icon }) => <button key={id} type="button" onClick={() => setPage(id)}
     aria-current={current === id ? 'page' : undefined}
     className={mobile
       ? `flex min-w-0 flex-col items-center gap-1 rounded-xl px-1 py-2 text-center text-[11px] font-medium leading-tight sm:flex-row sm:justify-center sm:gap-2 sm:text-sm ${current === id ? 'bg-indigo-50 text-indigo-700' : 'text-slate-600 hover:bg-slate-100'}`
@@ -148,7 +152,7 @@ export function AppShell({ user, onSignOut }: { user: AuthenticatedApplicationUs
     <aside className="hidden w-64 shrink-0 flex-col border-r border-slate-200 bg-white px-4 py-7 lg:sticky lg:top-0 lg:flex lg:h-screen lg:overflow-y-auto xl:w-72" aria-label="Application sidebar">
       <div className="px-3"><Brand /></div>
       <p className="mb-3 mt-12 px-3 text-[11px] font-semibold uppercase tracking-[0.15em] text-slate-400">Navigate</p>
-      <nav aria-label="Primary navigation" className="space-y-1"><NavItems current={page} setPage={setPage} /></nav>
+      <nav aria-label="Primary navigation" className="space-y-1"><NavItems current={page} setPage={setPage} admin={user.profile.role === 'admin'} /></nav>
       <div className="mt-auto border-t border-slate-200 px-2 pt-5">
         <UserIdentity user={user} />
         <button type="button" onClick={() => void onSignOut()} className="mt-5 flex w-full items-center gap-3 rounded-xl px-2 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900">
@@ -169,7 +173,7 @@ export function AppShell({ user, onSignOut }: { user: AuthenticatedApplicationUs
           <p className="hidden text-xs font-medium text-slate-500 lg:block">{user.email}</p>
         </div>
       </header>
-      <nav aria-label="Mobile navigation" className="grid grid-cols-4 gap-1 border-b border-slate-200 bg-white px-2 py-2 lg:hidden"><NavItems current={page} setPage={setPage} mobile /></nav>
+      <nav aria-label="Mobile navigation" className="flex flex-wrap justify-around gap-1 border-b border-slate-200 bg-white px-2 py-2 lg:hidden"><NavItems current={page} setPage={setPage} admin={user.profile.role === 'admin'} mobile /></nav>
       <div className="border-b border-slate-200 bg-white px-4 py-3 sm:px-6 lg:hidden" aria-label="Signed-in account"><UserIdentity user={user} /></div>
       <main id="main-content" className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10 lg:px-9 lg:py-12">
         {realtimeConnection === 'disconnected' && <p role="status" className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
@@ -182,7 +186,10 @@ export function AppShell({ user, onSignOut }: { user: AuthenticatedApplicationUs
           initialDay={scheduleDay} refreshVersion={liveRefresh} /></div>
         <div hidden={page !== 'bookings'}><PersonalBookingsPage booking={services.booking} active={page === 'bookings'}
           refreshVersion={bookingsRefresh} onCancelled={onLocalMutation} /></div>
+        {page === 'history' && user.profile.role === 'admin' && <AdminHistoryPage client={client} />}
       </main>
     </div>
+    {page === 'tablet' && <TabletDisplay client={client} booking={services.booking} refreshVersion={liveRefresh}
+      onExit={() => setPage('workspace')} />}
   </div>
 }
