@@ -2,9 +2,9 @@
 
 RoomSync is a meeting-room booking assistant for a fictional coworking centre. It combines natural-language interpretation with explicit, editable booking confirmation; PostgreSQL remains the authority for availability, permissions and concurrent reservations.
 
-**Live application:** pending owner-authorized Vercel deployment.
+**Live application:** https://roomsync-drab-ten.vercel.app/
 
-**Public repository:** pending owner-authorized GitHub publication.
+**Public repository:** https://github.com/Vigneshram1010/roomsync
 
 The companies Spodata Solutions, GoFloaters and IBM, and all demo users, are illustrative. They imply no affiliation or endorsement; no real employee data or company logos are used.
 
@@ -18,7 +18,7 @@ The companies Spodata Solutions, GoFloaters and IBM, and all demo users, are ill
 
 ## Stack and design
 
-React, strict TypeScript, Vite, Tailwind CSS and Vitest form the frontend. Supabase supplies email/password Auth, PostgreSQL, Realtime and an Edge Function. The Edge Function authenticates the caller, verifies an application profile and asks Gemini only to interpret a request. Booking creation, cancellation, audit inserts and schedule-revision updates are transactional PostgreSQL RPC operations. A GiST exclusion constraint prevents overlapping confirmed bookings even when requests race. Browser clients cannot read or write raw booking or audit tables. See [architecture](docs/architecture.md) and the [one-page design note](docs/design-note.md).
+React, strict TypeScript, Vite, Tailwind CSS and Vitest form the frontend. Supabase supplies email/password Auth, PostgreSQL, Realtime and an Edge Function. The Edge Function authenticates the caller, verifies an application profile and asks Gemini only to interpret a request. Booking creation, cancellation, audit inserts and schedule-revision updates are transactional PostgreSQL RPC operations. A GiST exclusion constraint prevents overlapping confirmed bookings even when requests race. Browser clients cannot read or write raw booking or audit tables. See [architecture](docs/architecture.md) and the one-page design note ([Markdown](docs/design-note.md), [PDF](docs/design-note.pdf)).
 
 ## Run locally
 
@@ -51,8 +51,10 @@ Run `npm test` (offline Vitest suite), `npm run typecheck`, `npm run lint` and `
 
 Hosted suites are separate from the offline checks. A gitignored `.env.integration.local` needs `VITE_SUPABASE_PUBLISHABLE_KEY`, `ROOMSYNC_MEMBER_PASSWORD` and `ROOMSYNC_ADMIN_PASSWORD`, with no secret/service-role key. `npm run test:integration` checks hosted Auth/RLS. `npm run test:assistant:integration` invokes the live Gemini function. `npm run test:booking:integration` **creates hosted fixtures**; run it only with an approved target and the exact-ID inspection and guarded cleanup procedure in [booking engine](docs/booking-engine.md). Do not reset schedule revisions. Earlier browser and hosted lifecycle evidence is summarized in the test output and private phase handoff.
 
+On 20 December 2026, the owner manually accepted the deployed sign-in, Gemini proposal, explicit booking and cancellation flow, cross-company schedule masking, Centre Admin history and an occupied room display that returned to Available when the booking ended. The earlier read-only Chrome check also covered member/admin navigation, session restoration, sign-out and a 400 px mobile view. The [production acceptance record](docs/test-results.md#production-acceptance--20-december-2026) separates those observations from the 58/58 offline tests. The room display once returned a transient service error on first load and worked after exit and re-entry; first-load reliability remains unproven.
+
 ## Vercel deployment and limits
 
-After owner authorization and GitHub publication, import the approved repository into Vercel on the existing free-tier account. Use the Vite preset, project root, build command `npm run build` and output directory `dist`. Configure only `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` for the frontend production build. The Gemini key stays in Supabase Edge Function secrets. Use the standard Vercel URL; no paid plan or custom domain is required.
+The live frontend was imported from the public GitHub repository into the owner's Vercel account. For a repeat deployment, use the Vite preset, project root `.`, build command `npm run build` and output directory `dist`. Configure only `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` for the frontend production build. The Gemini key stays in Supabase Edge Function secrets. The standard Vercel URL is used; no paid plan or custom domain is required.
 
 The room-door display is **only for managed, trusted devices**. It runs under a normal signed-in account; exit or browser reload can return to that account's workspace. Staff must control device/browser access and sign out when supervision ends. It is not an unrestricted public kiosk. Realtime delivery is best effort, with reconnection, foreground and manual refresh recovery. My Bookings and admin history return up to 100 and 200 rows respectively. The build has a nonblocking bundle-size advisory; physical-tablet and complete screen-reader acceptance remain future checks before real customer use.

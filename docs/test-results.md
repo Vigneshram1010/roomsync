@@ -121,3 +121,28 @@ https://rolldown.rs/reference/OutputOptions.codeSplitting
 Phase 010, before this read-only delivery preparation, passed 10/10 hosted Auth/RLS tests in two files. Its real Chrome check covered member sign-in, one Gemini request, editable proposal and revalidation, explicit create, My Bookings, daily schedule, room/time alternatives, capacity filtering, cancellation, admin history, tablet display, session restoration and sign-out. One exact fictional fixture and both audit events were inspected and removed. The final read-only database snapshot was 7 profiles, 5 active rooms, zero bookings/events, revision 24. The Phase 010 review bundle contains the detailed evidence and limits. Phase 011 did not repeat mutating hosted suites.
 
 Known limits: the build reports a nonblocking JavaScript chunk-size advisory; Realtime delivery is best effort with refresh recovery; the room-door display is for managed/trusted devices only; a complete screen-reader and physical-tablet audit has not been performed.
+
+## Production acceptance — 20 December 2026
+
+This manual production acceptance is separate from the unchanged 58-test automated output above. The owner performed the booking and occupied-display checks below on the deployed application at https://roomsync-drab-ten.vercel.app/. The additional Chrome checks were read-only and did not create, cancel or remove bookings.
+
+| Check | Result | Evidence source and limit |
+| --- | --- | --- |
+| Member and Centre Admin sign-in | PASS | Owner reported both logins and correct role-specific navigation; an earlier read-only Chrome check also signed in with both demo roles. An incorrect member password was rejected. |
+| Session restoration and sign-out | PASS | Read-only Chrome check restored the member session on reload; member and admin sign-out returned to login, and a signed-out reload showed no protected content. |
+| Member pages | PASS | Read-only Chrome check opened Workspace, Booking Assistant, Room Schedule and My Bookings with the expected profile identity. |
+| Gemini and editable proposal | PASS | Owner reported correct interpretation of a natural-language request into an editable proposal with the expected date, time, duration and attendee count. Seven attendees led to eight-seat Godavari. |
+| Booking confirmation and views | PASS | Owner reported that explicit confirmation created a booking, which then appeared in My Bookings and Room Schedule. The read-only check also saw an upcoming booking. |
+| Cancellation and retained history | PASS | Owner reported successful cancellation. The read-only check saw the cancelled entry under Past & cancelled and creation/cancellation events in Centre Admin history. |
+| Centre Admin access boundary | PASS | Read-only Chrome check signed in as Centre Admin and loaded Admin History; member navigation had no Admin History entry. |
+| Targeted cross-company privacy | PASS | Owner reported that GoFloaters member Karthik saw an occupied interval without the other company's meeting title or booker; his own My Bookings remained empty. Broader cross-company scenarios remain pending. |
+| Room display initial load | KNOWN ISSUE | The earlier read-only Chrome check first showed “The booking service could not complete the request.” Exiting and re-entering recovered. First-load reliability has not been established. |
+| Available room display after retry | PASS | Read-only Chrome check showed Kaveri Available with no meeting title, attendee or booking detail and no mounted workspace controls. |
+| Occupied room display | PASS | Owner observed Kaveri as Occupied at 17:32 IST for a 17:30–17:45 booking, with only the end time and no private meeting information. It automatically changed to Available at 17:45 IST. |
+| Desktop and 400 px mobile navigation | PASS | Read-only Chrome check found usable desktop navigation and a 400 px responsive viewport with mobile navigation, account identity and readable workspace content. |
+| Critical network requests | PASS | Fresh profile, schedule and room reads returned HTTP 200; Realtime connected with HTTP 101. A favicon 404 and browser-extension deprecation warning did not block the application. |
+| Exact production-alias commit | NOT TESTED | GitHub reports Vercel deployment success for `34d872483cd237f068b6b18d0f34840da58b7778`; alias-to-commit metadata was not independently accessible. |
+
+**Not completed:** physical-tablet testing; complete keyboard and screen-reader accessibility acceptance; broader cross-company privacy testing; and independent confirmation of the exact source commit behind the production Vercel alias. The room display is for managed/trusted devices only. Its earlier first-load error remains observed despite successful retry.
+
+**Historical snapshot:** an earlier read-only Mumbai query returned 7 profiles, 5 active rooms, 2 bookings, 3 audit events and schedule revision 27. The owner deliberately retained bookings made during manual acceptance, including additional bookings created after that snapshot. Counts were not re-queried after the final manual tests; the earlier figures are not a current-state claim. No production records were changed by the read-only closeout checks.

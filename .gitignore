@@ -6,6 +6,7 @@ playwright-report/
 test-results/
 .vitest/
 context/
+submission-private/
 .env
 .env.*
 !.env.example
