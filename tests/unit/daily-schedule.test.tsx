@@ -57,6 +57,27 @@ describe('daily schedule model and rendering', () => {
     expect(render({ status: 'ready', view: { rooms, bookings: admin } })).toContain('GoFloaters')
   })
 
+  it('offers explicit cancellation only for an admin-visible cancellable booking', () => {
+    const view = { rooms, bookings: visibleBookings([row({ is_mine: false })]) }
+    const base = { day: '2026-12-20', state: { status: 'ready' as const, view },
+      onDayChange: () => undefined, onRefresh: () => undefined }
+    expect(renderToStaticMarkup(<DailyScheduleView {...base} />)).not.toContain('Cancel booking')
+    const admin = renderToStaticMarkup(<DailyScheduleView {...base} canManage />)
+    expect(admin).toContain('Cancel booking')
+    expect(admin).not.toContain('Yes, cancel booking')
+    const confirmation = renderToStaticMarkup(<DailyScheduleView {...base} canManage selectedId="booking-1" />)
+    expect(confirmation).toContain('Cancel this booking?')
+    expect(confirmation).toContain('Keep booking')
+    expect(confirmation).toContain('Yes, cancel booking')
+    const denied = { rooms, bookings: visibleBookings([row({ is_mine: false, can_cancel: false })]) }
+    expect(renderToStaticMarkup(<DailyScheduleView {...base} state={{ status: 'ready', view: denied }} canManage />))
+      .not.toContain('Cancel booking')
+    const privateRow = visibleBookings([row({ is_private: true, title: 'Secret', can_cancel: true })])
+    expect(privateRow[0]).toMatchObject({ bookingId: null, canCancel: false })
+    expect(renderToStaticMarkup(<DailyScheduleView {...base} state={{ status: 'ready', view: { rooms, bookings: privateRow } }} canManage />))
+      .not.toContain('Cancel booking')
+  })
+
   it('shows five active rooms, empty, loading and failure states', () => {
     const empty = render({ status: 'ready', view: { rooms, bookings: [] } })
     for (const room of rooms) expect(empty).toContain(room.name)

@@ -185,6 +185,7 @@ export function AppShell({ user, onSignOut }: { user: AuthenticatedApplicationUs
         <div hidden={page !== 'assistant'}><BookingAssistantPage assistant={services.assistant} booking={services.booking}
           onCreated={onLocalMutation} /></div>
         <div hidden={page !== 'schedule'}><DailySchedulePage key={scheduleRefresh} client={client} booking={services.booking}
+          canManage={user.profile.role === 'admin'} onCancelled={() => setBookingsRefresh((value) => value + 1)}
           initialDay={scheduleDay} refreshVersion={liveRefresh} /></div>
         <div hidden={page !== 'bookings'}><PersonalBookingsPage booking={services.booking} active={page === 'bookings'}
           refreshVersion={bookingsRefresh} onCancelled={onLocalMutation} /></div>

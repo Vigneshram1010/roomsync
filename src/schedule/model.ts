@@ -9,6 +9,7 @@ export type Room = {
 }
 
 export type VisibleBooking = {
+  bookingId: string | null
   roomId: string
   startsAt: string
   endsAt: string
@@ -18,6 +19,7 @@ export type VisibleBooking = {
   companyName: string | null
   isMine: boolean
   isPrivate: boolean
+  canCancel: boolean
 }
 
 export type ScheduleSegment =
@@ -57,10 +59,12 @@ export function minuteLabel(minute: number): string {
 
 export function visibleBookings(rows: ScheduleBooking[]): VisibleBooking[] {
   return rows.map((row) => row.is_private ? {
+    bookingId: null, canCancel: false,
     roomId: row.room_id, startsAt: row.starts_at, endsAt: row.ends_at,
     title: 'Booked', attendeeCount: null, bookerName: null, companyName: null,
     isMine: false, isPrivate: true,
   } : {
+    bookingId: row.booking_id, canCancel: row.can_cancel,
     roomId: row.room_id, startsAt: row.starts_at, endsAt: row.ends_at,
     title: row.title || 'Booked', attendeeCount: row.attendee_count,
     bookerName: row.booker_name, companyName: row.company_name,

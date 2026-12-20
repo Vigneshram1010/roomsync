@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { CalendarDays, ChevronLeft, ChevronRight, Clock3, RefreshCw, UsersRound } from 'lucide-react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { BookingService } from '../booking/service'
+import { cancelPersonalBooking } from '../booking/personal'
 import type { Database } from '../lib/database.types'
 import { type DayView, loadDaySchedule } from './service'
 import { minuteLabel, roomSegments, shiftDay, todayIst, type Room, type VisibleBooking } from './model'
@@ -17,7 +18,10 @@ function formatDay(day: string) {
   }).format(new Date(`${day}T12:00:00Z`))
 }
 
-function RoomCard({ room, bookings }: { room: Room; bookings: VisibleBooking[] }) {
+function RoomCard({ room, bookings, canManage, selectedId, pendingId, onRequestCancel, onDismiss, onConfirm }: {
+  room: Room; bookings: VisibleBooking[]; canManage: boolean; selectedId: string | null; pendingId: string | null
+  onRequestCancel: (id: string) => void; onDismiss: () => void; onConfirm: (id: string) => void
+}) {
   const segments = roomSegments(room, bookings)
   const opening = segments[0]?.startMinute ?? 480
   const closing = segments.at(-1)?.endMinute ?? 1200
@@ -51,17 +55,40 @@ function RoomCard({ room, bookings }: { room: Room; bookings: VisibleBooking[] }
                 segment.booking.attendeeCount === null ? null : `${segment.booking.attendeeCount} people`,
                 segment.booking.bookerName, segment.booking.companyName].filter(Boolean).join(' · ')}
             </p>}
+            {canManage && segment.booking.canCancel && segment.booking.bookingId && <>
+              {selectedId !== segment.booking.bookingId ?
+                <button type="button" className="mt-2 text-sm font-semibold text-rose-700 underline" onClick={() => onRequestCancel(segment.booking.bookingId!)}>Cancel booking</button> :
+                <div className="mt-2 rounded-xl border border-rose-200 bg-rose-50 p-3">
+                  <p className="text-sm font-semibold text-rose-950">Cancel this booking?</p>
+                  <p className="mt-1 text-xs text-rose-900">{segment.booking.title} · {room.name} · {minuteLabel(segment.startMinute)}–{minuteLabel(segment.endMinute)} IST</p>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <button type="button" className="rs-button-secondary" disabled={pendingId === segment.booking.bookingId} onClick={onDismiss}>Keep booking</button>
+                    <button type="button" className="rounded-xl bg-rose-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-rose-800 disabled:opacity-60"
+                      disabled={pendingId === segment.booking.bookingId} onClick={() => onConfirm(segment.booking.bookingId!)}>
+                      {pendingId === segment.booking.bookingId ? 'Cancelling…' : 'Yes, cancel booking'}
+                    </button>
+                  </div>
+                </div>}
+            </>}
           </div>}
       </li>)}
     </ol>
   </section>
 }
 
-export function DailyScheduleView({ day, state, onDayChange, onRefresh }: {
+export function DailyScheduleView({ day, state, canManage = false, selectedId = null, pendingId = null, notice = '',
+  onDayChange, onRefresh, onRequestCancel = () => undefined, onDismiss = () => undefined, onConfirm = () => undefined }: {
   day: string
   state: ScheduleState
+  canManage?: boolean
+  selectedId?: string | null
+  pendingId?: string | null
+  notice?: string
   onDayChange: (day: string) => void
   onRefresh: () => void
+  onRequestCancel?: (id: string) => void
+  onDismiss?: () => void
+  onConfirm?: (id: string) => void
 }) {
   return <div>
     <div className="mb-8 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
@@ -86,6 +113,7 @@ export function DailyScheduleView({ day, state, onDayChange, onRefresh }: {
       </div>
     </section>
 
+    {notice && <p role="status" className="mb-5 rounded-xl border border-indigo-200 bg-indigo-50 p-4 text-sm text-indigo-950">{notice}</p>}
     {state.status === 'loading' && <div role="status" className="rs-card flex items-center gap-3 p-6 text-sm text-slate-600"><CalendarDays size={19} className="text-indigo-600" aria-hidden="true" /> Loading the room schedule…</div>}
     {state.status === 'error' && <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-5 text-sm text-rose-900">{state.message} <button type="button" className="ml-2 font-semibold underline" onClick={onRefresh}>Try again</button></div>}
     {state.status === 'ready' && <>
@@ -95,20 +123,27 @@ export function DailyScheduleView({ day, state, onDayChange, onRefresh }: {
       </div>
       {state.view.bookings.length === 0 && <p className="mb-5 rounded-xl border border-slate-200 bg-white px-5 py-4 text-sm text-slate-600">No meetings are booked for this day. All listed rooms are available during their opening hours.</p>}
       {state.view.rooms.length === 0 ? <p className="rs-card p-6 text-sm text-slate-600">No active rooms are available to display.</p> :
-        <div className="grid gap-5 lg:grid-cols-2">{state.view.rooms.map((room) => <RoomCard key={room.id} room={room} bookings={state.view.bookings} />)}</div>}
+        <div className="grid gap-5 lg:grid-cols-2">{state.view.rooms.map((room) => <RoomCard key={room.id} room={room} bookings={state.view.bookings}
+          canManage={canManage} selectedId={selectedId} pendingId={pendingId} onRequestCancel={onRequestCancel} onDismiss={onDismiss} onConfirm={onConfirm} />)}</div>}
     </>}
   </div>
 }
 
-export function DailySchedulePage({ client, booking, initialDay = todayIst(), refreshVersion = 0 }: {
+export function DailySchedulePage({ client, booking, canManage = false, onCancelled, initialDay = todayIst(), refreshVersion = 0 }: {
   client: SupabaseClient<Database>
   booking: BookingService
+  canManage?: boolean
+  onCancelled?: (day: string) => void
   initialDay?: string
   refreshVersion?: number
 }) {
   const [day, setDay] = useState(initialDay)
   const [requestVersion, setRequestVersion] = useState(0)
   const [state, setState] = useState<ScheduleState>({ status: 'loading' })
+  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [pendingId, setPendingId] = useState<string | null>(null)
+  const [notice, setNotice] = useState('')
+  const pending = useRef(new Set<string>())
   useEffect(() => {
     let current = true
     void loadDaySchedule(client, booking, day).then((result) => {
@@ -117,7 +152,25 @@ export function DailySchedulePage({ client, booking, initialDay = todayIst(), re
     })
     return () => { current = false }
   }, [client, booking, day, requestVersion, refreshVersion])
-  const changeDay = (value: string) => { setState({ status: 'loading' }); setDay(value) }
+  const changeDay = (value: string) => { setSelectedId(null); setState({ status: 'loading' }); setDay(value) }
   const refresh = () => { setState({ status: 'loading' }); setRequestVersion((value) => value + 1) }
-  return <DailyScheduleView day={day} state={state} onDayChange={changeDay} onRefresh={refresh} />
+  const confirm = async (id: string) => {
+    if (!canManage || selectedId !== id || pending.current.has(id)) return
+    setPendingId(id)
+    setNotice('')
+    const result = await cancelPersonalBooking(booking, id, pending.current)
+    setPendingId(null)
+    if (result.ok) {
+      setSelectedId(null)
+      setNotice('Booking cancelled.')
+      onCancelled?.(day)
+      refresh()
+    } else {
+      setNotice(result.message)
+      if (result.code === 'already_cancelled') { setSelectedId(null); refresh() }
+    }
+  }
+  return <DailyScheduleView day={day} state={state} canManage={canManage} selectedId={selectedId} pendingId={pendingId} notice={notice}
+    onDayChange={changeDay} onRefresh={refresh} onRequestCancel={(id) => { setNotice(''); setSelectedId(id) }}
+    onDismiss={() => setSelectedId(null)} onConfirm={(id) => void confirm(id)} />
 }

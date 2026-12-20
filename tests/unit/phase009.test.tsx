@@ -47,7 +47,8 @@ describe('Phase 009 protected views', () => {
   it('derives tablet status without rendering private booking fields', () => {
     const selectedRoom: Room = { id: 'k', name: 'Kaveri', capacity: 4,
       opening_time: '08:00', closing_time: '20:00' }
-    const booking: VisibleBooking = { roomId: 'k', startsAt: '2035-02-06T04:30:00Z',
+    const booking: VisibleBooking = { bookingId: 'booking-1', canCancel: true,
+      roomId: 'k', startsAt: '2035-02-06T04:30:00Z',
       endsAt: '2035-02-06T05:30:00Z', title: 'SECRET TITLE', attendeeCount: 3,
       bookerName: 'SECRET PERSON', companyName: 'SECRET COMPANY', isMine: true, isPrivate: false }
     expect(tabletStatus(selectedRoom, [booking], new Date('2035-02-06T05:00:00Z')))
