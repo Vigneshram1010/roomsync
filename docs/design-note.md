@@ -8,4 +8,6 @@ Gemini interprets one natural-language request into structured intent. It has no
 
 The narrow RPC model and one authenticated Realtime channel keep browser privileges small, at the cost of extra reads after changes. History and personal-booking RPCs return the newest 200 and 100 rows respectively. Realtime is best effort; reconnection, foreground refresh and a tablet polling fallback cover missed events. The production bundle currently has a nonblocking chunk-size advisory.
 
+The optional alternative suggestions, room-door status and admin history were implemented. General user administration, booking edits and a room-door instant-book action were left out of scope.
+
 Deployment is not authorized by this note. The room-door display is limited to managed, trusted devices: exit or reload can reveal the signed-in account's workspace, so staff must control physical/browser access and sign out when supervision ends. A public unattended kiosk needs a separately approved restricted identity and backend design. Before real customer use, replace fictional demo identities, establish credential rotation and operational monitoring, review retention and scale limits, and perform the owner's deployment and browser-accessibility acceptance steps.
