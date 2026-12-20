@@ -1,6 +1,10 @@
 # RoomSync
 
-Meeting room booking assistant for a fictional coworking centre. Phases 003–008 add Supabase Auth, demo accounts, a deterministic booking backend, Gemini interpretation, editable booking confirmation, a daily room schedule, personal bookings, cancellation and Realtime schedule refresh.
+RoomSync includes Supabase Auth, deterministic booking rules, Gemini interpretation, editable confirmation, alternatives, a daily schedule, personal bookings, cancellation, Realtime refresh, a room-door display and Centre Admin audit history.
+
+The room-door display is for **managed, trusted devices only**. Its authenticated session also grants the signed-in user's normal workspace access after display exit or browser reload. Control physical and browser access to the device, and sign out when supervision ends. It is not a public kiosk account or a stand-alone access boundary.
+
+Meeting room booking assistant for a fictional coworking centre. Phases 001–009 are architect-approved; Phase 010 final stabilization is pending review.
 
 The company names Spodata Solutions, GoFloaters and IBM are used illustratively for this technical demonstration. They do not imply affiliation, endorsement or customer relationships. Demo users and bookings will be fictional; no employee information, logos or proprietary data are included.
 

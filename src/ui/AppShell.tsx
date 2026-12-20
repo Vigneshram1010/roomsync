@@ -147,6 +147,8 @@ export function AppShell({ user, onSignOut }: { user: AuthenticatedApplicationUs
     setBookingsRefresh((value) => value + 1)
   }
   if (!client || !services) return <main role="alert" className="p-8 text-slate-800">RoomSync could not connect to the booking service. Check the application configuration and reload.</main>
+  if (page === 'tablet') return <TabletDisplay client={client} booking={services.booking} refreshVersion={liveRefresh}
+    onExit={() => setPage('workspace')} />
   return <div className="min-h-screen bg-[#f5f7fb] text-slate-900 lg:flex">
     <a href="#main-content" className="rs-skip-link">Skip to main content</a>
     <aside className="hidden w-64 shrink-0 flex-col border-r border-slate-200 bg-white px-4 py-7 lg:sticky lg:top-0 lg:flex lg:h-screen lg:overflow-y-auto xl:w-72" aria-label="Application sidebar">
@@ -189,7 +191,5 @@ export function AppShell({ user, onSignOut }: { user: AuthenticatedApplicationUs
         {page === 'history' && user.profile.role === 'admin' && <AdminHistoryPage client={client} />}
       </main>
     </div>
-    {page === 'tablet' && <TabletDisplay client={client} booking={services.booking} refreshVersion={liveRefresh}
-      onExit={() => setPage('workspace')} />}
   </div>
 }

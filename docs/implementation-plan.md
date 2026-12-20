@@ -1,8 +1,10 @@
 # Numbered implementation roadmap
 
-Phase 009 implementation is ready for architect review: alternative room/time suggestions, authenticated room-door display and Centre Admin event history. Migration `20261220000900_admin_history.sql` adds only the role-gated read-only RPC. No dependency or existing policy changed.
+Phase 009 is architect-approved and committed. Phase 010 stabilization is pending architect review; it does not authorize deployment, a remote or Phase 011. The room-door display is limited to managed, trusted devices.
 
-Phases 001, 002, 002A, 003, 003A, 004, 005, 006, 007 and 008 are architect-approved. Later numbers are planning labels, not implementation approval.
+Phase 009 added alternative room/time suggestions, authenticated room-door display and Centre Admin event history. Migration `20261220000900_admin_history.sql` added only the role-gated read-only RPC. No dependency or existing policy changed.
+
+Phases 001–009 are architect-approved. Later numbers are planning labels, not implementation approval.
 
 1. **001 — Foundation:** Git, Vite/React/TypeScript, Tailwind, approved dependencies, ESLint, Vitest, smoke test, documentation and placeholders.
 2. **002 — Database and security:** explicit migrations, reference data, RLS, grants, exclusion constraint, audit table and schedule revision. Full booking and schedule RPCs are deferred.
@@ -13,7 +15,8 @@ Phases 001, 002, 002A, 003, 003A, 004, 005, 006, 007 and 008 are architect-appro
 7. **007 — Assistant and daily schedule:** editable booking confirmation, availability revalidation after edits, stale-response protection, manual entry and a privacy-safe room schedule. Architect-approved after hosted confirmation, audit and exact-fixture cleanup verification.
 8. **008 — Realtime and booking management:** live schedule updates, personal bookings and cancellation controls. Architect-approved after targeted Realtime review.
 9. **009 — Optional assignment features:** alternative room/time suggestions, room-door tablet display and admin booking/cancellation history. Reinstated by the owner under Prompt 006; do not implement in Phase 007. The transactional backend audit history remains mandatory.
-10. **Delivery:** browser and accessibility verification, documentation, deployment and submission. Await detailed prompts and owner authorization for external changes.
+10. **010 — Final integration review:** live browser lifecycle, hosted authorization and exact cleanup, automated checks, security inspection and documentation. Pending architect review; no deployment authorized.
+11. **Delivery:** deployment, public repository and submission require a later owner prompt. Do not begin from Phase 010.
 
 Phase 003 verified sequential booking constraints, overlapping rejection, back-to-back acceptance, cancelled-slot reuse, profile-specific RLS, actual signed-in access and cross-user profile isolation. A rollback-only simulated JWT test also verified missing-profile denial; a real hosted Auth identity without a profile remains untested. Phase 004 passed concurrency, booking rule, RPC authorization, audit and revision tests. Phase 005 tests focus on interpretation and proposal preparation without booking mutations.
 
